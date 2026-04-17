@@ -1,0 +1,31 @@
+version: '3.8'
+
+# Start pipeline:  docker-compose --profile run up pipeline
+# Start dashboard: docker-compose --profile dashboard up dashboard
+
+services:
+  pipeline:
+    build: .
+    image: financial-pipeline:latest
+    environment:
+      ALPHA_VANTAGE_API_KEY: ${ALPHA_VANTAGE_API_KEY}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATA_PATH: /app/data/
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    profiles:
+      - run
+
+  dashboard:
+    build: .
+    image: financial-pipeline:latest
+    command: streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0
+    environment:
+      DATA_PATH: /app/data/
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+    profiles:
+      - dashboard
